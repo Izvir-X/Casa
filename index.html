@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa</title>
+  <meta name="theme-color" content="#3d6b57" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Casa" />
+  <link rel="manifest" id="manifestLink" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" />
+  <style>
+    :root {
+      --green:#3d6b57; --green-lt:#eaf2ee; --green-md:#c2d9ce;
+      --blue:#2d5270;  --blue-lt:#e8f0f7;  --blue-md:#b8cfe0;
+      --sand:#f7f5f0;  --sand-md:#e8e4da;  --sand-dk:#c8c0b0;
+      --text:#1a1a1a;  --text-md:#555;     --text-lt:#999;
+      --white:#fff;    --red:#c0392b;       --orange:#d4760a;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--sand);font-family:'Nunito Sans',sans-serif;color:var(--text);}
+
+    @keyframes fadeUp  {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes scaleIn {from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+    @keyframes spin    {to{transform:rotate(360deg)}}
+    .fade-item{animation:fadeUp .35s ease both}
+    .scale-in {animation:scaleIn .22s cubic-bezier(.22,.68,0,1.2)}
+
+    .btn-primary{background:var(--green);color:#fff;border:none;border-radius:6px;padding:11px 22px;font-family:'Nunito Sans',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:background .2s,transform .15s;}
+    .btn-primary:hover{background:#2e5242;transform:translateY(-1px)}
+    .btn-secondary{background:var(--white);color:var(--text);border:1.5px solid var(--sand-md);border-radius:6px;padding:10px 18px;font-family:'Nunito Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:border-color .2s,background .2s;}
+    .btn-secondary:hover{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+    .btn-danger{background:var(--white);color:var(--red);border:1.5px solid #f0d0cc;border-radius:6px;padding:10px 18px;font-family:'Nunito Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;}
+    .btn-danger:hover{background:#fdf0ee}
+
+    .chip{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;border:1.5px solid var(--sand-md);background:var(--white);color:var(--text-md);white-space:nowrap;}
+    .chip.active{background:var(--green);color:#fff;border-color:var(--green);}
+    .chip:hover:not(.active){border-color:var(--green);color:var(--green)}
+
+    .field-input{width:100%;background:var(--white);border:1.5px solid var(--sand-md);border-radius:6px;padding:10px 14px;font-size:14px;color:var(--text);font-family:'Nunito Sans',sans-serif;transition:border-color .2s,box-shadow .2s;}
+    .field-input::placeholder{color:var(--sand-dk)}
+    .field-input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(61,107,87,.1)}
+    select.field-input option{background:#fff;color:var(--text)}
+    .field-label{display:block;font-size:11px;font-weight:700;color:var(--text-md);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px;}
+
+    .mini-select{background:var(--white);color:var(--text-md);border:1.5px solid var(--sand-md);border-radius:6px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Nunito Sans',sans-serif;}
+    .mini-select:focus{outline:none;border-color:var(--green)}
+
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:var(--sand)}
+    ::-webkit-scrollbar-thumb{background:var(--sand-md);border-radius:10px}
+
+    .overlay{position:fixed;inset:0;z-index:200;background:rgba(20,30,25,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;}
+    .modal{background:var(--white);border-radius:12px;padding:28px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.18);}
+
+    .sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+    .sync-dot.ok{background:#3d6b57}
+    .sync-dot.loading{border:2px solid var(--orange);border-top-color:transparent;border-radius:50%;width:10px;height:10px;animation:spin .8s linear infinite;display:inline-block;}
+    .sync-dot.error{background:var(--red)}
+
+    .list-row{display:flex;align-items:center;gap:16px;background:var(--white);border:1.5px solid var(--sand-md);border-radius:10px;padding:14px 18px;transition:box-shadow .2s,border-color .2s;}
+    .list-row:hover{box-shadow:0 4px 18px rgba(61,107,87,.1);border-color:var(--green-md)}
+    .list-row.bought{background:var(--sand);opacity:.7}
+
+    /* ── Tab bar ── */
+    .tab-bar{display:flex;border-bottom:2px solid var(--sand-md);margin-bottom:0;}
+    .tab-btn{flex:1;padding:12px 8px;background:none;border:none;font-family:'Nunito Sans',sans-serif;font-size:13px;font-weight:700;color:var(--text-lt);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .2s,border-color .2s;}
+    .tab-btn.active{color:var(--green);border-bottom-color:var(--green);}
+
+    /* ── Category dropdown in header ── */
+    .cat-dropdown-wrap{position:relative;display:inline-block;}
+    .cat-dropdown-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--white);border:1.5px solid var(--sand-md);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:100;min-width:180px;padding:6px;}
+    .cat-dropdown-item{display:block;width:100%;padding:8px 12px;background:none;border:none;text-align:left;font-family:'Nunito Sans',sans-serif;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;border-radius:5px;transition:background .15s;}
+    .cat-dropdown-item:hover{background:var(--green-lt);color:var(--green)}
+    .cat-dropdown-item.active{background:var(--green);color:#fff}
+
+    /* ── Photos grid ── */
+    .photos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+    .photo-thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1.5px solid var(--sand-md);}
+    .photo-thumb img{width:100%;height:100%;object-fit:cover}
+    .photo-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:none;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;}
+    .photo-add{aspect-ratio:1;border-radius:8px;border:2px dashed var(--sand-md);background:var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:4px;font-size:12px;font-weight:600;color:var(--text-lt);transition:border-color .2s;}
+    .photo-add:hover{border-color:var(--green);color:var(--green)}
+
+    /* ── Comments ── */
+    .comment-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--sand-md);}
+    .comment-avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;}
+    .reaction-btn{padding:5px 12px;border-radius:20px;border:1.5px solid var(--sand-md);background:var(--white);cursor:pointer;font-size:13px;transition:all .15s;font-family:'Nunito Sans',sans-serif;}
+    .reaction-btn:hover{border-color:var(--green);background:var(--green-lt)}
+    .reaction-btn.mine{border-color:var(--green);background:var(--green-lt);color:var(--green);font-weight:700}
+
+    /* ── History tab ── */
+    .history-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--white);border:1.5px solid var(--sand-md);border-radius:10px;}
+    .history-thumb{width:48px;height:48px;border-radius:6px;overflow:hidden;background:var(--green-lt);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+    #appHeader{background:var(--white);border-bottom:2px solid var(--green);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(61,107,87,.08);}
+    .header-top{background:var(--green);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+    .header-bottom{padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+    #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--green-lt),var(--blue-lt));}
+    .login-box{background:var(--white);border-radius:16px;padding:48px 40px;max-width:380px;width:100%;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.12);}
+    .btn-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 24px;background:var(--white);border:1.5px solid var(--sand-md);border-radius:6px;font-family:'Nunito Sans',sans-serif;font-size:15px;font-weight:700;color:var(--text);cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+    .btn-google:hover{border-color:var(--green);box-shadow:0 4px 14px rgba(61,107,87,.2);transform:translateY(-1px)}
+
+    #accessDenied{min-height:100vh;display:none;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--green-lt),var(--blue-lt));}
+    .avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.4);}
+    .avatar-placeholder{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:700;}
+    #appScreen{display:none}
+
+    .buyer-btn{height:30px;padding:0 12px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:'Nunito Sans',sans-serif;transition:all .15s;}
+    .buyer-btn-zoe   {border:1.5px solid #d4a0b8;background:#fdf2f7;color:#8a4060}
+    .buyer-btn-zoe:hover{background:#f5d8e8}
+    .buyer-btn-sergio{border:1.5px solid #90b0cc;background:#eff5fb;color:#2d5270}
+    .buyer-btn-sergio:hover{background:#d4e6f5}
+    .buyer-btn-both  {border:1.5px solid var(--green-md);background:var(--green-lt);color:var(--green)}
+    .buyer-btn-both:hover{background:#d0e8dc}
+
+    .bought-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:4px;background:var(--green-lt);color:var(--green);border:1px solid var(--green-md);}
+    .cat-badge{font-size:10px;font-weight:700;color:var(--text-lt);letter-spacing:.06em;text-transform:uppercase;}
+
+    @media(max-width:640px){
+      .login-box{padding:36px 24px}
+      .header-top{padding:12px 16px;gap:10px}
+      .header-top h1{font-size:17px}
+      .header-bottom{padding:10px 12px}
+      #userName{display:none}
+      .header-top .btn-primary{padding:8px 14px;font-size:13px}
+      main{padding:14px 12px 100px!important}
+      .list-row{flex-wrap:wrap;padding:12px 14px;gap:10px}
+      .list-row > div:first-child{width:54px!important;height:54px!important}
+      .list-row > div:last-child{width:100%;justify-content:flex-start!important}
+      .list-row > div:last-child button{flex:1}
+      .overlay{padding:0;align-items:flex-end}
+      .modal{border-radius:16px 16px 0 0;max-height:95vh;padding:20px 18px}
+      .photos-grid{grid-template-columns:repeat(3,1fr)}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box fade-item">
+    <div style="width:72px;height:72px;background:var(--green);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 8px 24px rgba(61,107,87,.3);">
+      <svg width="40" height="38" viewBox="0 0 40 38" fill="none">
+        <path d="M20 2L38 16H35V36H5V16H2Z" fill="rgba(255,255,255,.2)" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="27" y="5" width="5" height="9" fill="white" rx="1"/>
+        <rect x="15" y="22" width="10" height="14" fill="white" rx="2"/>
+        <circle cx="23" cy="29" r="1.2" fill="rgba(61,107,87,.6)"/>
+        <rect x="7" y="20" width="6" height="6" fill="white" rx="1"/>
+        <line x1="10" y1="20" x2="10" y2="26" stroke="rgba(61,107,87,.4)" stroke-width="1"/>
+        <line x1="7" y1="23" x2="13" y2="23" stroke="rgba(61,107,87,.4)" stroke-width="1"/>
+        <rect x="27" y="20" width="6" height="6" fill="white" rx="1"/>
+        <line x1="30" y1="20" x2="30" y2="26" stroke="rgba(61,107,87,.4)" stroke-width="1"/>
+        <line x1="27" y1="23" x2="33" y2="23" stroke="rgba(61,107,87,.4)" stroke-width="1"/>
+      </svg>
+    </div>
+    <h1 style="font-family:'Libre Baskerville',serif;font-size:30px;font-weight:700;color:var(--green);margin-bottom:8px;">Casa</h1>
+    <p style="color:var(--text-lt);font-size:14px;margin-bottom:36px;line-height:1.6;">Votre liste d'envies partagée<br>💛 Zoé &amp; Sergio 💙</p>
+    <button class="btn-google" onclick="signInWithGoogle()">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Continuer avec Google
+    </button>
+    <p id="loginError" style="color:var(--red);font-size:12px;margin-top:14px;display:none;">Erreur de connexion. Réessaie !</p>
+  </div>
+</div>
+
+<!-- ACCESS DENIED -->
+<div id="accessDenied">
+  <div class="login-box fade-item">
+    <div style="font-size:48px;margin-bottom:16px;">🔒</div>
+    <h2 style="font-family:'Libre Baskerville',serif;font-size:22px;margin-bottom:12px;">Accès refusé</h2>
+    <p style="color:var(--text-lt);font-size:14px;margin-bottom:24px;line-height:1.6;">Ce compte n'a pas accès à <strong>Casa</strong>.</p>
+    <button class="btn-google" onclick="signOut()">← Se déconnecter</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen">
+  <header id="appHeader">
+    <div class="header-top">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+          <svg width="22" height="21" viewBox="0 0 40 38" fill="none">
+            <path d="M20 2L38 16H35V36H5V16H2Z" fill="rgba(255,255,255,.2)" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="27" y="5" width="5" height="9" fill="white" rx="1"/>
+            <rect x="15" y="22" width="10" height="14" fill="white" rx="2"/>
+            <rect x="7" y="20" width="6" height="6" fill="white" rx="1"/>
+            <rect x="27" y="20" width="6" height="6" fill="white" rx="1"/>
+          </svg>
+        </div>
+        <div>
+          <h1 style="font-family:'Libre Baskerville',serif;font-size:20px;font-weight:700;color:#fff;">Casa</h1>
+          <div id="stats" style="font-size:11px;color:rgba(255,255,255,.65);letter-spacing:.04em;"></div>
+        </div>
+        <span id="syncIndicator"><span class="sync-dot loading"></span></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div id="userAvatar"></div>
+        <span id="userName" style="font-size:13px;color:rgba(255,255,255,.8);font-weight:600;"></span>
+        <button onclick="signOut()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:7px 14px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito Sans',sans-serif;">Déco.</button>
+        <button class="btn-primary" onclick="openForm()" style="background:#fff;color:var(--green);padding:9px 18px;font-size:13px;">+ Ajouter</button>
+      </div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="tab-bar" style="padding:0 20px;">
+      <button class="tab-btn active" onclick="switchTab('list',this)">🏠 Liste</button>
+      <button class="tab-btn" onclick="switchTab('history',this)">✅ Achats</button>
+    </div>
+
+    <!-- Filters (list tab only) -->
+    <div id="filterBar" class="header-bottom">
+      <!-- Category dropdown -->
+      <div class="cat-dropdown-wrap">
+        <button id="catDropBtn" class="chip active" onclick="toggleCatDropdown()" style="gap:6px;">
+          <span id="catDropLabel">Toutes les pièces</span> ▾
+        </button>
+        <div id="catDropMenu" class="cat-dropdown-menu" style="display:none;">
+          <button class="cat-dropdown-item active" onclick="selectCat('all','Toutes les pièces',this)">✦ Toutes les pièces</button>
+          <button class="cat-dropdown-item" onclick="selectCat('salon','🛋️ Salon',this)">🛋️ Salon</button>
+          <button class="cat-dropdown-item" onclick="selectCat('chambre','🛏️ Chambre',this)">🛏️ Chambre</button>
+          <button class="cat-dropdown-item" onclick="selectCat('cuisine','🍳 Cuisine',this)">🍳 Cuisine</button>
+          <button class="cat-dropdown-item" onclick="selectCat('sdb','🚿 Salle de bain',this)">🚿 Salle de bain</button>
+          <button class="cat-dropdown-item" onclick="selectCat('bureau','💻 Bureau',this)">💻 Bureau</button>
+          <button class="cat-dropdown-item" onclick="selectCat('deco','🖼️ Déco',this)">🖼️ Déco</button>
+          <button class="cat-dropdown-item" onclick="selectCat('balcon','🌿 Balcon',this)">🌿 Balcon</button>
+          <button class="cat-dropdown-item" onclick="selectCat('autre','📦 Autre',this)">📦 Autre</button>
+        </div>
+      </div>
+
+      <select class="mini-select" onchange="filterPrio=this.value;renderList()">
+        <option value="all">Toutes priorités</option>
+        <option value="must">🔴 Indispensable</option>
+        <option value="want">🟡 On veut vraiment</option>
+        <option value="nice">🟢 Si l'occasion se présente</option>
+      </select>
+      <select class="mini-select" onchange="sortBy=this.value;renderList()">
+        <option value="date">Plus récents</option>
+        <option value="price">Prix croissant</option>
+        <option value="name">Nom A→Z</option>
+      </select>
+      <button id="hideBoughtBtn" class="chip" onclick="toggleHideBought()">🙈 Masquer achetés</button>
+    </div>
+  </header>
+
+  <!-- LIST TAB -->
+  <main id="tabList" style="max-width:860px;margin:0 auto;padding:24px 20px 80px;">
+    <div id="list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <div id="empty" style="display:none;text-align:center;padding:80px 20px;" class="fade-item">
+      <div style="width:64px;height:64px;background:var(--green-lt);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 20px;">🌿</div>
+      <p style="font-family:'Libre Baskerville',serif;font-size:20px;color:var(--text-md);font-style:italic;margin-bottom:8px;">Aucune envie ici…</p>
+      <p style="font-size:13px;color:var(--text-lt);">Commencez votre liste de rêves maison !</p>
+    </div>
+  </main>
+
+  <!-- HISTORY TAB -->
+  <main id="tabHistory" style="display:none;max-width:860px;margin:0 auto;padding:24px 20px 80px;">
+    <div id="historyContent"></div>
+  </main>
+</div>
+
+<!-- FORM MODAL -->
+<div id="formOverlay" class="overlay" style="display:none;" onclick="if(event.target===this)closeForm()">
+  <div class="modal scale-in">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h2 id="formTitle" style="font-family:'Libre Baskerville',serif;font-weight:700;font-size:20px;color:var(--green);"></h2>
+      <button onclick="closeForm()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-lt);">✕</button>
+    </div>
+
+    <label class="field-label">Nom *</label>
+    <input class="field-input" id="fName" placeholder="ex: Lampe arc en laiton brossé" style="margin-bottom:14px;" />
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+      <div>
+        <label class="field-label">Pièce</label>
+        <select class="field-input" id="fCat">
+          <option value="salon">🛋️ Salon</option>
+          <option value="chambre">🛏️ Chambre</option>
+          <option value="cuisine">🍳 Cuisine</option>
+          <option value="sdb">🚿 Salle de bain</option>
+          <option value="bureau">💻 Bureau</option>
+          <option value="deco">🖼️ Déco</option>
+          <option value="balcon">🌿 Balcon</option>
+          <option value="autre">📦 Autre</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Priorité</label>
+        <select class="field-input" id="fPrio">
+          <option value="nice">🟢 Si l'occasion se présente</option>
+          <option value="want">🟡 On veut vraiment</option>
+          <option value="must">🔴 Indispensable</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+      <div>
+        <label class="field-label">Prix (€)</label>
+        <input class="field-input" id="fPrice" type="number" placeholder="0" />
+      </div>
+      <div>
+        <label class="field-label">Boutique</label>
+        <input class="field-input" id="fShop" placeholder="IKEA, La Redoute…" />
+      </div>
+    </div>
+
+    <label class="field-label">Lien produit</label>
+    <input class="field-input" id="fLink" placeholder="https://…" style="margin-bottom:14px;" />
+
+    <label class="field-label">Photos (jusqu'à 5)</label>
+    <div id="photosGrid" class="photos-grid" style="margin-bottom:14px;"></div>
+    <input type="file" id="fFile" accept="image/*" multiple style="display:none;" onchange="handleFileSelect(event)" />
+
+    <label class="field-label">Notes</label>
+    <textarea class="field-input" id="fNotes" placeholder="Couleur, dimensions, contexte…" style="height:72px;resize:vertical;margin-bottom:18px;"></textarea>
+
+    <div style="display:flex;gap:10px;">
+      <button class="btn-primary" style="flex:1;padding:13px;" onclick="saveItem()">Enregistrer</button>
+      <button class="btn-secondary" onclick="closeForm()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detailOverlay" class="overlay" style="display:none;" onclick="if(event.target===this)closeDetail()">
+  <div class="modal scale-in" id="detailModal"></div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set, remove, push } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDOF__A-58g8OTTKdgnwlFTv5K06a5tAAE",
+    authDomain: "compras-c637d.firebaseapp.com",
+    databaseURL: "https://compras-c637d-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "compras-c637d",
+    storageBucket: "compras-c637d.firebasestorage.app",
+    messagingSenderId: "1046647430717",
+    appId: "1:1046647430717:web:c0888829bd771dd7571454"
+  };
+
+  // ── Remplace par vos vrais emails ──
+  const ALLOWED_EMAILS = ["sergiodejesus92@hotmail.com","zoe.pouly@gmail.com"];
+
+  const app=initializeApp(firebaseConfig), db=getDatabase(app), auth=getAuth(app);
+  const provider=new GoogleAuthProvider();
+  const itemsRef=ref(db,"notre-chez-nous/items");
+  let unsubDB=null;
+
+  onAuthStateChanged(auth, user => {
+    if(!user){showLogin();return;}
+    if(ALLOWED_EMAILS.length>1&&!ALLOWED_EMAILS.includes(user.email)){showAccessDenied();return;}
+    window.currentUser=user;
+    showApp(user);
+    if(unsubDB)unsubDB();
+    unsubDB=onValue(itemsRef,snap=>{
+      setSyncStatus("ok");
+      const data=snap.val();
+      window.items=data?Object.entries(data).map(([id,v])=>({id,...v})):[];
+      renderList();renderHistory();updateStats();
+    },()=>setSyncStatus("error"));
+  });
+
+  function showLogin(){
+    document.getElementById("loginScreen").style.display="flex";
+    document.getElementById("appScreen").style.display="none";
+    document.getElementById("accessDenied").style.display="none";
+  }
+  function showAccessDenied(){
+    document.getElementById("loginScreen").style.display="none";
+    document.getElementById("appScreen").style.display="none";
+    document.getElementById("accessDenied").style.display="flex";
+  }
+  function showApp(user){
+    document.getElementById("loginScreen").style.display="none";
+    document.getElementById("accessDenied").style.display="none";
+    document.getElementById("appScreen").style.display="block";
+    const av=document.getElementById("userAvatar");
+    av.innerHTML=user.photoURL?`<img src="${user.photoURL}" class="avatar"/>`:`<div class="avatar-placeholder">${user.displayName?.[0]||"?"}</div>`;
+    document.getElementById("userName").textContent=user.displayName?.split(" ")[0]||user.email;
+    setTimeout(()=>window.applyPendingShare&&window.applyPendingShare(),800);
+  }
+
+  window.signInWithGoogle=async()=>{
+    try{document.getElementById("loginError").style.display="none";await signInWithPopup(auth,provider);}
+    catch{document.getElementById("loginError").style.display="block";}
+  };
+  window.signOut=async()=>{if(unsubDB)unsubDB();await fbSignOut(auth);};
+
+  window._db=db;window._ref=ref;window._set=set;window._remove=remove;window._push=push;window._itemsRef=itemsRef;
+  setSyncStatus("loading");
+</script>
+
+<script>
+  window.items=[]; window.filterCat="all"; window.filterPrio="all";
+  window.sortBy="date"; window.hideBought=false; window.editId=null;
+  window.formPhotos=[]; window.currentUser=null; window.currentTab="list";
+
+  const CATS={salon:"🛋️ Salon",chambre:"🛏️ Chambre",cuisine:"🍳 Cuisine",sdb:"🚿 Salle de bain",bureau:"💻 Bureau",deco:"🖼️ Déco",balcon:"🌿 Balcon",autre:"📦 Autre"};
+  const PRIOS={must:{label:"Indispensable",color:"#c0392b",bg:"#fdecea"},want:{label:"On veut vraiment",color:"#d4760a",bg:"#fef3e2"},nice:{label:"Si l'occasion se présente",color:"#3d6b57",bg:"#eaf2ee"}};
+  const REACTIONS=["❤️","😍","💸","🤔","✅"];
+
+  function setSyncStatus(s){const el=document.getElementById("syncIndicator");if(!el)return;const dot=el.querySelector(".sync-dot");if(!dot)return;dot.className="sync-dot "+s;}
+
+  function updateStats(){
+    const budget=window.items.filter(i=>!i.bought).reduce((s,i)=>s+(parseFloat(i.price)||0),0);
+    const boughtN=window.items.filter(i=>i.bought).length;
+    document.getElementById("stats").textContent=`${window.items.length} article${window.items.length!==1?"s":""} · ${boughtN} acheté${boughtN!==1?"s":""} · ${budget>0?budget.toLocaleString("fr-FR")+" € restants":""}`;
+  }
+
+  // ── Category dropdown ──
+  function toggleCatDropdown(){
+    const m=document.getElementById("catDropMenu");
+    m.style.display=m.style.display==="none"?"block":"none";
+  }
+  function selectCat(val,label,btn){
+    window.filterCat=val;
+    document.getElementById("catDropLabel").textContent=label;
+    document.querySelectorAll(".cat-dropdown-item").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const dropBtn=document.getElementById("catDropBtn");
+    dropBtn.classList.toggle("active",val!=="all");
+    document.getElementById("catDropMenu").style.display="none";
+    renderList();
+  }
+  document.addEventListener("click",e=>{
+    if(!e.target.closest(".cat-dropdown-wrap")) document.getElementById("catDropMenu").style.display="none";
+  });
+
+  // ── Tabs ──
+  function switchTab(tab, btn){
+    window.currentTab=tab;
+    document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tabList").style.display=tab==="list"?"block":"none";
+    document.getElementById("tabHistory").style.display=tab==="history"?"block":"none";
+    document.getElementById("filterBar").style.display=tab==="list"?"flex":"none";
+    if(tab==="history") renderHistory();
+  }
+
+  function toggleHideBought(){
+    window.hideBought=!window.hideBought;
+    const btn=document.getElementById("hideBoughtBtn");
+    btn.classList.toggle("active",window.hideBought);
+    btn.textContent=window.hideBought?"👁 Afficher achetés":"🙈 Masquer achetés";
+    renderList();
+  }
+
+  // ── Render list ──
+  function renderList(){
+    const list=document.getElementById("list"),empty=document.getElementById("empty");
+    if(!list)return;
+    let filtered=window.items
+      .filter(i=>window.filterCat==="all"||i.category===window.filterCat)
+      .filter(i=>window.filterPrio==="all"||i.priority===window.filterPrio)
+      .filter(i=>!window.hideBought||!i.bought)
+      .sort((a,b)=>{
+        if(window.sortBy==="date")return(b.createdAt||0)-(a.createdAt||0);
+        if(window.sortBy==="price")return(parseFloat(a.price)||1e9)-(parseFloat(b.price)||1e9);
+        if(window.sortBy==="name")return a.name.localeCompare(b.name);
+        return 0;
+      });
+    if(filtered.length===0){list.innerHTML="";empty.style.display="block";return;}
+    empty.style.display="none";
+    list.innerHTML=filtered.map((item,idx)=>rowHTML(item,idx)).join("");
+  }
+
+  function rowHTML(item,idx){
+    const cat=CATS[item.category]||"📦 Autre",prio=PRIOS[item.priority]||PRIOS.nice;
+    const buyerIcon=item.boughtBy==="Zoé"?"💛":item.boughtBy==="Sergio"?"💙":"💛💙";
+    const photos=item.photos||[];
+    const thumb=photos[0]||item.image||"";
+    const commentCount=item.comments?Object.keys(item.comments).length:0;
+    return `
+    <div class="list-row fade-item ${item.bought?"bought":""}" style="animation-delay:${Math.min(idx*.035,.4)}s;">
+      <div onclick="openDetail('${item.id}')" style="width:68px;height:68px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--green-lt);display:flex;align-items:center;justify-content:center;cursor:pointer;border:1.5px solid var(--green-md);">
+        ${thumb?`<img src="${thumb}" style="width:100%;height:100%;object-fit:cover;"/>`:`<span style="font-size:28px;">${cat.split(" ")[0]}</span>`}
+      </div>
+      <div onclick="openDetail('${item.id}')" style="flex:1;min-width:0;cursor:pointer;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+          <h3 style="font-size:15px;font-weight:700;color:${item.bought?"var(--text-lt)":"var(--text)"};text-decoration:${item.bought?"line-through":"none"};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}</h3>
+          <span style="width:7px;height:7px;border-radius:50%;background:${prio.color};flex-shrink:0;"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
+          <span class="cat-badge">${cat}</span>
+          ${item.shop?`<span style="color:var(--text-lt);font-size:10px;font-weight:600;text-transform:uppercase;">· ${item.shop}</span>`:""}
+          ${photos.length>1?`<span style="font-size:10px;color:var(--text-lt);font-weight:600;">📷 ${photos.length}</span>`:""}
+          ${commentCount>0?`<span style="font-size:10px;color:var(--text-lt);font-weight:600;">💬 ${commentCount}</span>`:""}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          ${item.price?`<span style="font-size:15px;font-weight:800;color:var(--green);">${parseFloat(item.price).toLocaleString("fr-FR")} €</span>`:`<span style="font-size:12px;color:var(--text-lt);">Prix à définir</span>`}
+          ${item.bought?`<span class="bought-badge">${buyerIcon} ${item.boughtBy}</span>`:""}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
+        ${item.bought?`
+          <button onclick="unmarkBought('${item.id}')" style="height:32px;padding:0 12px;border-radius:4px;border:1.5px solid var(--green-md);background:var(--green-lt);color:var(--green);font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito Sans',sans-serif;">✓ Annuler</button>
+        `:`
+          <button class="buyer-btn buyer-btn-zoe" onclick="markBought('${item.id}','Zoé')">💛 Zoé</button>
+          <button class="buyer-btn buyer-btn-sergio" onclick="markBought('${item.id}','Sergio')">💙 Sergio</button>
+          <button class="buyer-btn buyer-btn-both" onclick="markBought('${item.id}','Tous les deux')">💛💙</button>
+        `}
+      </div>
+    </div>`;
+  }
+
+  // ── History tab ──
+  function renderHistory(){
+    const el=document.getElementById("historyContent"); if(!el)return;
+    const bought=window.items.filter(i=>i.bought).sort((a,b)=>(b.boughtAt||b.createdAt||0)-(a.boughtAt||a.createdAt||0));
+    const total=bought.reduce((s,i)=>s+(parseFloat(i.price)||0),0);
+    if(bought.length===0){
+      el.innerHTML=`<div style="text-align:center;padding:80px 20px;"><div style="font-size:48px;margin-bottom:16px;">🛍️</div><p style="font-family:'Libre Baskerville',serif;font-size:18px;color:var(--text-md);font-style:italic;">Aucun achat encore…</p></div>`;
+      return;
+    }
+    el.innerHTML=`
+      <!-- Total card -->
+      <div style="background:var(--green);border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;">Total dépensé</div>
+          <div style="font-family:'Libre Baskerville',serif;font-size:32px;font-weight:700;color:#fff;">${total.toLocaleString("fr-FR")} €</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;">${bought.length} article${bought.length!==1?"s":""}</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.85);">💛 Zoé · 💙 Sergio</div>
+        </div>
+      </div>
+      <!-- Items -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${bought.map(item=>{
+          const cat=CATS[item.category]||"📦 Autre";
+          const thumb=(item.photos||[])[0]||item.image||"";
+          const buyerIcon=item.boughtBy==="Zoé"?"💛":item.boughtBy==="Sergio"?"💙":"💛💙";
+          return `
+          <div class="history-row fade-item">
+            <div class="history-thumb">
+              ${thumb?`<img src="${thumb}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;"/>`:`<span style="font-size:22px;">${cat.split(" ")[0]}</span>`}
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:14px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}</div>
+              <div style="font-size:11px;color:var(--text-lt);margin-top:2px;">${cat}${item.shop?" · "+item.shop:""}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              ${item.price?`<div style="font-size:15px;font-weight:800;color:var(--green);">${parseFloat(item.price).toLocaleString("fr-FR")} €</div>`:""}
+              <div style="font-size:12px;color:var(--text-lt);margin-top:2px;">${buyerIcon} ${item.boughtBy}</div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>`;
+  }
+
+  // ── Photos in form ──
+  function renderPhotosGrid(){
+    const grid=document.getElementById("photosGrid"); if(!grid)return;
+    const canAdd=window.formPhotos.length<5;
+    grid.innerHTML=window.formPhotos.map((src,i)=>`
+      <div class="photo-thumb">
+        <img src="${src}"/>
+        <button class="photo-del" onclick="removePhoto(${i})">✕</button>
+      </div>`).join("")
+      +(canAdd?`<div class="photo-add" onclick="document.getElementById('fFile').click()"><span style="font-size:22px;">📷</span><span>Ajouter</span></div>`:"");
+  }
+  window.removePhoto=function(i){window.formPhotos.splice(i,1);renderPhotosGrid();};
+
+  function handleFileSelect(e){
+    const files=Array.from(e.target.files);
+    files.forEach(f=>{
+      if(window.formPhotos.length>=5)return;
+      const r=new FileReader();
+      r.onload=ev=>{window.formPhotos.push(ev.target.result);renderPhotosGrid();};
+      r.readAsDataURL(f);
+    });
+    e.target.value="";
+  }
+
+  // ── CRUD ──
+  function genId(){return Math.random().toString(36).slice(2)+Date.now().toString(36);}
+  function saveToFirebase(id,data){
+    setSyncStatus("loading");
+    window._set(window._ref(window._db,"notre-chez-nous/items/"+id),data)
+      .then(()=>setSyncStatus("ok")).catch(()=>setSyncStatus("error"));
+  }
+  function deleteFromFirebase(id){
+    setSyncStatus("loading");
+    window._remove(window._ref(window._db,"notre-chez-nous/items/"+id))
+      .then(()=>setSyncStatus("ok")).catch(()=>setSyncStatus("error"));
+  }
+  function markBought(id,buyer){
+    const item=window.items.find(i=>i.id===id);if(!item)return;
+    saveToFirebase(id,{...item,bought:true,boughtBy:buyer,boughtAt:Date.now()});
+  }
+  function unmarkBought(id){
+    const item=window.items.find(i=>i.id===id);if(!item)return;
+    saveToFirebase(id,{...item,bought:false,boughtBy:null,boughtAt:null});
+  }
+
+  // ── Form ──
+  function openForm(id){
+    window.editId=id||null;
+    const item=id?window.items.find(i=>i.id===id):null;
+    document.getElementById("formTitle").textContent=item?"Modifier l'article":"Nouvelle envie";
+    document.getElementById("fName").value=item?.name||"";
+    document.getElementById("fCat").value=item?.category||"salon";
+    document.getElementById("fPrio").value=item?.priority||"nice";
+    document.getElementById("fPrice").value=item?.price||"";
+    document.getElementById("fShop").value=item?.shop||"";
+    document.getElementById("fLink").value=item?.link||"";
+    document.getElementById("fNotes").value=item?.notes||"";
+    window.formPhotos=item?.photos?[...item.photos]:(item?.image?[item.image]:[]);
+    renderPhotosGrid();
+    document.getElementById("formOverlay").style.display="flex";
+  }
+  function closeForm(){document.getElementById("formOverlay").style.display="none";}
+  function closeDetail(){document.getElementById("detailOverlay").style.display="none";}
+
+  function saveItem(){
+    const name=document.getElementById("fName").value.trim();
+    if(!name){document.getElementById("fName").focus();return;}
+    const id=window.editId||genId();
+    const ex=window.editId?window.items.find(i=>i.id===window.editId):null;
+    saveToFirebase(id,{
+      name,category:document.getElementById("fCat").value,priority:document.getElementById("fPrio").value,
+      price:document.getElementById("fPrice").value,shop:document.getElementById("fShop").value,
+      link:document.getElementById("fLink").value,notes:document.getElementById("fNotes").value,
+      photos:window.formPhotos,image:window.formPhotos[0]||"",
+      bought:ex?.bought||false,boughtBy:ex?.boughtBy||null,boughtAt:ex?.boughtAt||null,
+      comments:ex?.comments||null,reactions:ex?.reactions||null,
+      createdAt:ex?.createdAt||Date.now()
+    });
+    closeForm();
+  }
+
+  // ── Comments ──
+  function addComment(itemId){
+    const input=document.getElementById("commentInput"); if(!input)return;
+    const text=input.value.trim(); if(!text)return;
+    const user=window.currentUser;
+    const comment={
+      text,author:user?.displayName?.split(" ")[0]||"?",
+      authorColor:user?.email?.includes("zoe")?"#c47a9a":"#2d5270",
+      ts:Date.now()
+    };
+    const ref=window._ref(window._db,`notre-chez-nous/items/${itemId}/comments`);
+    window._push(ref,comment);
+    input.value="";
+  }
+
+  function addReaction(itemId,emoji){
+    const item=window.items.find(i=>i.id===itemId); if(!item)return;
+    const reactions=item.reactions||{};
+    reactions[emoji]=(reactions[emoji]||0)+1;
+    saveToFirebase(itemId,{...item,reactions});
+  }
+
+  // ── Detail ──
+  function openDetail(id){
+    const item=window.items.find(i=>i.id===id);if(!item)return;
+    const cat=CATS[item.category]||"📦 Autre",prio=PRIOS[item.priority]||PRIOS.nice;
+    const buyerIcon=item.boughtBy==="Zoé"?"💛":item.boughtBy==="Sergio"?"💙":"💛💙";
+    const photos=item.photos||[];
+    const comments=item.comments?Object.values(item.comments).sort((a,b)=>a.ts-b.ts):[];
+    const reactions=item.reactions||{};
+
+    document.getElementById("detailModal").innerHTML=`
+      <!-- Photos carousel -->
+      ${photos.length>0?`
+        <div style="margin:-28px -28px 20px;height:220px;overflow-x:auto;overflow-y:hidden;display:flex;gap:0;border-radius:12px 12px 0 0;scroll-snap-type:x mandatory;">
+          ${photos.map(p=>`<img src="${p}" style="flex-shrink:0;width:100%;height:220px;object-fit:cover;scroll-snap-align:start;"/>`).join("")}
+        </div>
+        ${photos.length>1?`<div style="text-align:center;font-size:11px;color:var(--text-lt);margin-bottom:12px;">← Faites glisser pour voir les ${photos.length} photos →</div>`:""}
+      `:""}
+
+      <!-- Title & priority -->
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;">
+        <h2 style="font-family:'Libre Baskerville',serif;font-size:21px;font-weight:700;flex:1;color:var(--text);line-height:1.25;">${item.name}</h2>
+        <span style="font-size:11px;padding:4px 10px;border-radius:4px;background:${prio.bg};color:${prio.color};font-weight:700;white-space:nowrap;margin-top:3px;">${prio.label}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <span class="cat-badge">${cat}</span>
+        ${item.shop?`<span style="font-size:11px;color:var(--text-lt);font-weight:600;text-transform:uppercase;letter-spacing:.04em;">· ${item.shop}</span>`:""}
+      </div>
+
+      ${item.price?`<div style="font-size:30px;font-weight:800;color:var(--green);margin-bottom:14px;">${parseFloat(item.price).toLocaleString("fr-FR")} €</div>`:""}
+
+      ${item.link?`<a href="${item.link}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--blue);font-size:13px;font-weight:600;text-decoration:none;border:1.5px solid var(--blue-md);border-radius:6px;padding:9px 12px;background:var(--blue-lt);overflow:hidden;">🔗 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.link}</span></a>`:""}
+
+      ${item.notes?`<div style="background:var(--sand);border-radius:8px;padding:12px 16px;font-size:14px;color:var(--text-md);line-height:1.7;margin-bottom:14px;border-left:3px solid var(--green);">${item.notes}</div>`:""}
+
+      <!-- Reactions -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+        ${REACTIONS.map(e=>`<button class="reaction-btn ${reactions[e]?(reactions[e]>0?'mine':''):''}" onclick="addReaction('${id}','${e}')">${e}${reactions[e]?` ${reactions[e]}`:" +"}</button>`).join("")}
+      </div>
+
+      <!-- Bought section -->
+      <div style="padding:14px;background:var(--sand);border-radius:8px;margin-bottom:14px;">
+        ${item.bought?`
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <span style="font-size:22px;">${buyerIcon}</span>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--text-lt);text-transform:uppercase;letter-spacing:.06em;">Acheté par</div>
+              <div style="font-size:16px;font-weight:800;color:var(--green);">${item.boughtBy}</div>
+            </div>
+          </div>
+          <button onclick="unmarkBought('${item.id}');closeDetail()" class="btn-secondary" style="width:100%;">✕ Annuler l'achat</button>
+        `:`
+          <div style="font-size:11px;font-weight:700;color:var(--text-lt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Acheté par :</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="buyer-btn buyer-btn-zoe" onclick="markBought('${item.id}','Zoé');closeDetail()" style="flex:1;height:36px;">💛 Zoé</button>
+            <button class="buyer-btn buyer-btn-sergio" onclick="markBought('${item.id}','Sergio');closeDetail()" style="flex:1;height:36px;">💙 Sergio</button>
+            <button class="buyer-btn buyer-btn-both" onclick="markBought('${item.id}','Tous les deux');closeDetail()" style="flex:1;height:36px;">💛💙 Ensemble</button>
+          </div>
+        `}
+      </div>
+
+      <!-- Comments -->
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:700;color:var(--text-lt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Commentaires</div>
+        ${comments.length===0?`<p style="font-size:13px;color:var(--text-lt);font-style:italic;">Aucun commentaire…</p>`:
+          comments.map(c=>`
+          <div class="comment-item">
+            <div class="comment-avatar" style="background:${c.authorColor||"var(--green)"};">${c.author?.[0]||"?"}</div>
+            <div style="flex:1;">
+              <div style="font-size:12px;font-weight:700;color:var(--text-md);">${c.author}</div>
+              <div style="font-size:14px;color:var(--text);line-height:1.5;">${c.text}</div>
+            </div>
+          </div>`).join("")
+        }
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input id="commentInput" class="field-input" placeholder="Ajouter un commentaire…" style="flex:1;" onkeydown="if(event.key==='Enter')addComment('${id}')"/>
+          <button class="btn-primary" onclick="addComment('${id}')" style="padding:10px 14px;white-space:nowrap;">Envoyer</button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:8px;">
+        <button class="btn-secondary" onclick="closeDetail();openForm('${item.id}')" style="flex:1;">✏️ Modifier</button>
+        <button class="btn-danger" onclick="if(confirm('Supprimer ?')){deleteFromFirebase('${item.id}');closeDetail();}">🗑️</button>
+      </div>`;
+    document.getElementById("detailOverlay").style.display="flex";
+  }
+
+  window.openForm=openForm;window.closeForm=closeForm;window.saveItem=saveItem;
+  window.openDetail=openDetail;window.closeDetail=closeDetail;
+  window.switchTab=switchTab;window.toggleCatDropdown=toggleCatDropdown;window.selectCat=selectCat;
+  window.toggleHideBought=toggleHideBought;window.markBought=markBought;window.unmarkBought=unmarkBought;
+  window.deleteFromFirebase=deleteFromFirebase;window.handleFileSelect=handleFileSelect;
+  window.addComment=addComment;window.addReaction=addReaction;
+  window.renderList=renderList;window.renderHistory=renderHistory;window.updateStats=updateStats;window.setSyncStatus=setSyncStatus;
+</script>
+
+<!-- PWA -->
+<script>
+  const manifest={name:"Casa",short_name:"Casa",start_url:"./",display:"standalone",background_color:"#f7f5f0",theme_color:"#3d6b57",orientation:"portrait",
+    icons:[{src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%233d6b57'/><text y='.85em' font-size='130' x='28'>🏠</text></svg>",sizes:"192x192",type:"image/svg+xml"}],
+    share_target:{action:"./",method:"GET",params:{title:"title",text:"text",url:"url"}}};
+  const blob=new Blob([JSON.stringify(manifest)],{type:"application/json"});
+  document.getElementById("manifestLink").href=URL.createObjectURL(blob);
+
+  function handleSharedContent(){
+    const p=new URLSearchParams(window.location.search);
+    const u=p.get("url")||"",t=p.get("title")||"";
+    if(u||t) window._pendingShare={url:u,title:t};
+  }
+  handleSharedContent();
+
+  window.applyPendingShare=function(){
+    if(!window._pendingShare)return;
+    const{url,title}=window._pendingShare;
+    window._pendingShare=null;
+    openForm();
+    setTimeout(()=>{
+      document.getElementById("fName").value=title||"";
+      document.getElementById("fLink").value=url||"";
+    },100);
+    window.history.replaceState({},"",window.location.pathname);
+  };
+
+  let deferredPrompt=null;
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;setTimeout(()=>{if(deferredPrompt)showInstallBanner();},3000);});
+  function showInstallBanner(){
+    if(document.getElementById("installBanner"))return;
+    const b=document.createElement("div");b.id="installBanner";
+    b.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 28px rgba(61,107,87,.4);z-index:300;font-family:'Nunito Sans',sans-serif;max-width:340px;width:90%;animation:fadeUp .4s ease;";
+    b.innerHTML=`<span style="font-size:28px;">🏠</span><div style="flex:1;"><div style="font-weight:800;font-size:14px;">Installer Casa</div><div style="font-size:12px;opacity:.8;">Accès rapide depuis l'écran d'accueil</div></div><div style="display:flex;gap:8px;"><button onclick="installApp()" style="background:#fff;color:var(--green);border:none;border-radius:6px;padding:7px 14px;font-weight:800;font-size:13px;cursor:pointer;font-family:'Nunito Sans',sans-serif;">Installer</button><button onclick="document.getElementById('installBanner').remove()" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:6px;padding:7px 10px;cursor:pointer;">✕</button></div>`;
+    document.body.appendChild(b);
+  }
+  window.installApp=async function(){if(!deferredPrompt)return;deferredPrompt.prompt();deferredPrompt=null;document.getElementById("installBanner")?.remove();};
+
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone;
+  if(isIOS) setTimeout(()=>{
+    if(document.getElementById("appScreen").style.display!=="none"){
+      const h=document.createElement("div");h.id="iosHint";
+      h.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c1c1e;color:#fff;border-radius:14px;padding:16px 20px;max-width:300px;width:90%;font-family:'Nunito Sans',sans-serif;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.4);z-index:300;text-align:center;line-height:1.6;animation:fadeUp .4s ease;";
+      h.innerHTML=`<div style="font-weight:800;font-size:15px;margin-bottom:8px;">📲 Installer Casa</div><div style="opacity:.8;">Appuie sur <strong>□↑</strong> puis<br><strong>"Sur l'écran d'accueil"</strong></div><button onclick="document.getElementById('iosHint').remove()" style="margin-top:12px;background:rgba(255,255,255,.15);border:none;border-radius:8px;padding:8px 20px;color:#fff;font-size:13px;cursor:pointer;font-family:'Nunito Sans',sans-serif;font-weight:700;">OK</button>`;
+      document.body.appendChild(h);
+    }
+  },3500);
+</script>
+</body>
+</html>
